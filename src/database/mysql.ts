@@ -5,7 +5,7 @@
 // ===========================================================================
 import mysql from "mysql2/promise";
 import type { Pool } from "mysql2/promise";
-import { DB, IS_DEV_ENV } from "../config/appConfig";
+import { DB, IS_DEV_ENV, configSummary } from "../config/appConfig";
 import { readDB } from "./db";
 
 // Bentuk koneksi yang dipakai repository. Hasil query dibuat longgar (any)
@@ -51,6 +51,9 @@ export async function initMysql(): Promise<void> {
   // Di hosting (Vercel serverless) tiap instance punya pool sendiri, jadi dibuat kecil
   // supaya jumlah koneksi ke TiDB tidak membengkak.
   const poolSize = IS_DEV_ENV ? 10 : 3;
+
+  // Tampilkan konfigurasi yang benar-benar terbaca (tanpa password)
+  configSummary().forEach((line) => console.log(line));
 
   pool = mysql.createPool({
     host: DB.HOST,
