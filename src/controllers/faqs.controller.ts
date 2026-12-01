@@ -1,6 +1,6 @@
 // CONTROLLER FAQ
 import type { Request, Response } from "express";
-import { faqs } from "../database/content.repo";
+import { faqs } from "../models/content.model";
 import { httpError } from "../middleware/error";
 import { newId, requiredText } from "./common";
 

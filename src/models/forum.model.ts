@@ -1,7 +1,7 @@
 // REPOSITORY FORUM — thread diskusi + balasan (MySQL).
-import { getPool } from "./mysql";
-import { makeRepo, TABLE_OPTS, toIso } from "./table";
-import { readDB } from "./db";
+import { getPool } from "../database/mysql";
+import { makeRepo, TABLE_OPTS, toIso } from "../database/table";
+import { readDB } from "../database/db";
 
 type Row = Record<string, any>;
 

@@ -1,5 +1,5 @@
 import { getPool } from "../../database/mysql";
-import { orders } from "../../database/registrasi.repo";
+import { orders } from "../../models/registrasi.model";
 import {
   PAYMENT_REMINDER_AFTER_HOURS,
   PAYMENT_WINDOW_HOURS,

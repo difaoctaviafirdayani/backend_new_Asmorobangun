@@ -1,6 +1,6 @@
 // CONTROLLER GALERI
 import type { Request, Response } from "express";
-import { gallery } from "../database/content.repo";
+import { gallery } from "../models/content.model";
 import { httpError } from "../middleware/error";
 import { imageValue, newId, parsePaging, requiredText, text } from "./common";
 

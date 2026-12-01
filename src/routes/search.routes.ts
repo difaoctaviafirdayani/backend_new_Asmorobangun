@@ -3,9 +3,9 @@
 // Pencarian dilakukan di SQL (LIKE) dan dibatasi 10 hasil per kelompok.
 // ===========================================================================
 import { Router } from "express";
-import { facilities, topeng } from "../database/layanan.repo";
-import { threads } from "../database/forum.repo";
-import { articles } from "../database/content.repo";
+import { facilities, topeng } from "../models/layanan.model";
+import { threads } from "../models/forum.model";
+import { articles } from "../models/content.model";
 import { asyncHandler } from "../middleware/error";
 
 const router = Router();

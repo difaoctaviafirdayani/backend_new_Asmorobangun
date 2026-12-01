@@ -105,16 +105,16 @@ export async function initMysql(): Promise<void> {
   `);
 
   await migrateUsersFromJson();
-  await require("./content.repo").init();
-  await require("./layanan.repo").init();
-  await require("./registrasi.repo").init();
-  await require("./forum.repo").init();
-  await require("./media.repo").init();
-  await require("./errorlog.repo").init();
-  await require("./ai.repo").init(); // hasil AI + status verifikasi admin
+  await require("../models/content.model").init();
+  await require("../models/layanan.model").init();
+  await require("../models/registrasi.model").init();
+  await require("../models/forum.model").init();
+  await require("../models/media.model").init();
+  await require("../models/errorlog.model").init();
+  await require("../models/ai.model").init(); // hasil AI + status verifikasi admin
   await require("../models/knowledge.model").init(); // dokumen pengetahuan untuk chatbot
-  await require("./push.repo").init(); // token perangkat untuk push notification
-  await require("./notifications.repo").init();
+  await require("../models/push.model").init(); // token perangkat untuk push notification
+  await require("../models/notifications.model").init();
   await require("./migrations").runDataMigrations();
   console.log(`Database terhubung [${IS_DEV_ENV ? "development" : "hosting"}]: ${DB.USER}@${DB.HOST}:${DB.PORT}/${DB.NAME}`);
 }

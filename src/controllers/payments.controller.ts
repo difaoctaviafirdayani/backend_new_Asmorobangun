@@ -1,6 +1,6 @@
 // CONTROLLER PENGATURAN PEMBAYARAN (rekening bank, QRIS, WhatsApp)
 import type { Request, Response } from "express";
-import { paymentSettings } from "../database/registrasi.repo";
+import { paymentSettings } from "../models/registrasi.model";
 import { httpError } from "../middleware/error";
 
 const FIELDS: Record<string, number> = {

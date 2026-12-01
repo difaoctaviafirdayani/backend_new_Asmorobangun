@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import * as inbox from "../database/notifications.repo";
-import * as pushRepo from "../database/push.repo";
+import * as inbox from "../models/notifications.model";
+import * as pushRepo from "../models/push.model";
 import { httpError } from "../middleware/error";
 import type { AuthedRequest } from "../types/auth";
 import { sweepPayments } from "../modules/notifications/sweeper";

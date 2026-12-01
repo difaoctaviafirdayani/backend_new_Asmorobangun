@@ -2,7 +2,7 @@
 // REPOSITORY USER — semua query MySQL untuk akun + token logout.
 // ===========================================================================
 import crypto from "crypto";
-import { getPool } from "./mysql";
+import { getPool } from "../database/mysql";
 
 export interface User {
   id: string;

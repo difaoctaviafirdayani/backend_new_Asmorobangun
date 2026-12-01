@@ -1,6 +1,6 @@
-import { getPool } from "./mysql";
-import { addColumnIfMissing, makeRepo, TABLE_OPTS, toIso, toDate } from "./table";
-import { readDB } from "./db";
+import { getPool } from "../database/mysql";
+import { addColumnIfMissing, makeRepo, TABLE_OPTS, toIso, toDate } from "../database/table";
+import { readDB } from "../database/db";
 
 type Row = Record<string, any>;
 

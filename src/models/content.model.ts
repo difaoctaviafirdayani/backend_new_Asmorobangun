@@ -1,8 +1,8 @@
 // REPOSITORY KONTEN — artikel, pengumuman, galeri, FAQ, edukasi budaya (MySQL).
 import { nanoid } from "nanoid";
-import { getPool } from "./mysql";
-import { TABLE_OPTS, toIso, toDate, escapeLike } from "./table";
-import { readDB } from "./db";
+import { getPool } from "../database/mysql";
+import { TABLE_OPTS, toIso, toDate, escapeLike } from "../database/table";
+import { readDB } from "../database/db";
 
 type Row = Record<string, any>;
 

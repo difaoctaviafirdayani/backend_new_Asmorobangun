@@ -1,6 +1,6 @@
 // CONTROLLER EDUKASI BUDAYA (linimasa sejarah + paragraf)
 import type { Request, Response } from "express";
-import { culture } from "../database/content.repo";
+import { culture } from "../models/content.model";
 import { httpError } from "../middleware/error";
 import { requiredText } from "./common";
 

@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { facilities, reviews } from "../database/layanan.repo";
+import { facilities, reviews } from "../models/layanan.model";
 import { httpError } from "../middleware/error";
 import { omit } from "../utils/helpers";
 import { parseDays } from "../config/rules";

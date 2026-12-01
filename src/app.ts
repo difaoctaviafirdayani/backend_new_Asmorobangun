@@ -11,7 +11,7 @@ import path from "path";
 import { CORS_ORIGINS, NODE_ENV } from "./config/appConfig";
 import { absoluteUrls } from "./middleware/absoluteUrls";
 import { notFound, errorHandler, asyncHandler } from "./middleware/error";
-import * as media from "./database/media.repo";
+import * as media from "./models/media.model";
 import apiRoutes from "./routes";
 
 const app = express();

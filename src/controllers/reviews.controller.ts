@@ -12,7 +12,7 @@ import {
   imagesPatch,
   reviews,
   topengReviews,
-} from "../database/layanan.repo";
+} from "../models/layanan.model";
 import {
   MAX_REVIEW_IMAGES,
   canCancelBooking,
@@ -20,7 +20,7 @@ import {
   canReviewBooking,
   canReviewTopeng,
 } from "../config/rules";
-import { bookings, orders } from "../database/registrasi.repo";
+import { bookings, orders } from "../models/registrasi.model";
 import { httpError } from "../middleware/error";
 import { uploadedUrl } from "../utils/upload";
 import type { AuthedRequest } from "../types/auth";

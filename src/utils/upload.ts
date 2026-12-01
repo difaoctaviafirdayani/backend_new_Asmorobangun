@@ -8,7 +8,7 @@ import multer from "multer";
 import path from "path";
 import { nanoid } from "nanoid";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import * as media from "../database/media.repo";
+import * as media from "../models/media.model";
 import { httpError } from "../middleware/error";
 import { cloudEnabled, uploadToCloud } from "./cloud";
 

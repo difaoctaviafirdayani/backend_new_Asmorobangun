@@ -4,10 +4,10 @@
 import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/auth";
 import { asyncHandler } from "../middleware/error";
-import { facilities } from "../database/layanan.repo";
-import { threads } from "../database/forum.repo";
-import { bookings, orders } from "../database/registrasi.repo";
-import { getMemberStats } from "../database/users.repo";
+import { facilities } from "../models/layanan.model";
+import { threads } from "../models/forum.model";
+import { bookings, orders } from "../models/registrasi.model";
+import { getMemberStats } from "../models/users.model";
 import { getPool } from "../database/mysql";
 
 type Row = Record<string, any>;

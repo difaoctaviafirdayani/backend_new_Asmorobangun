@@ -2,7 +2,7 @@
 // Butuh env: ADMIN_EMAIL, ADMIN_PASSWORD (opsional: ADMIN_NAME, ADMIN_PHONE)
 import bcrypt from "bcryptjs";
 import { initMysql } from "../src/database/mysql";
-import * as users from "../src/database/users.repo";
+import * as users from "../src/models/users.model";
 import { newId } from "../src/controllers/common";
 
 async function main(): Promise<void> {

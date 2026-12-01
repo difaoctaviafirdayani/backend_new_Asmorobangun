@@ -3,7 +3,7 @@
 // ===========================================================================
 import type { Request, Response } from "express";
 import { nanoid } from "nanoid";
-import { threads } from "../database/forum.repo";
+import { threads } from "../models/forum.model";
 import { httpError } from "../middleware/error";
 import { notify } from "../modules/notifications/notify.service";
 import { FORUM_CATEGORIES, exactCategory } from "../config/rules";

@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import QRCode from "qrcode";
 import { nanoid } from "nanoid";
-import { topeng } from "../database/layanan.repo";
-import { orders, paymentSettings } from "../database/registrasi.repo";
+import { topeng } from "../models/layanan.model";
+import { orders, paymentSettings } from "../models/registrasi.model";
 import { httpError } from "../middleware/error";
 import { uploadedUrl } from "../utils/upload";
 import { notify, topengStatusText } from "../modules/notifications/notify.service";

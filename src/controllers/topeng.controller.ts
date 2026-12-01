@@ -1,6 +1,6 @@
 // CONTROLLER KATALOG TOPENG (+ moderasi ulasan)
 import type { Request, Response } from "express";
-import { topeng, topengReviews } from "../database/layanan.repo";
+import { topeng, topengReviews } from "../models/layanan.model";
 import { httpError } from "../middleware/error";
 import {
   buildMeta,

@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { nanoid } from "nanoid";
-import { announcements } from "../database/content.repo";
+import { announcements } from "../models/content.model";
 import { httpError } from "../middleware/error";
 import { notifyAllMembers } from "../modules/notifications/notify.service";
 import { ANNOUNCEMENT_CATEGORIES, exactCategory } from "../config/rules";

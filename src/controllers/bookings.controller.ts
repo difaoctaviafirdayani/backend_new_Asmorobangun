@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import QRCode from "qrcode";
 import { nanoid } from "nanoid";
-import { facilities } from "../database/layanan.repo";
-import { bookings, paymentSettings } from "../database/registrasi.repo";
+import { facilities } from "../models/layanan.model";
+import { bookings, paymentSettings } from "../models/registrasi.model";
 import { httpError } from "../middleware/error";
 import { uploadedUrl } from "../utils/upload";
 import { bookingStatusText, notify } from "../modules/notifications/notify.service";
@@ -19,7 +19,7 @@ import {
 import type { AuthedRequest } from "../types/auth";
 import { attachBookingReviews } from "./reviews.controller";
 import { readCancelInput } from "./common";
-import { phonesByIds } from "../database/users.repo";
+import { phonesByIds } from "../models/users.model";
 
 const VALID_PAYMENT_METHODS = ["qris", "transfer", "cash"];
 const VALID_STATUS: readonly string[] = BOOKING_STATUS;

@@ -5,8 +5,8 @@
 //   PATCH /api/ai/results/:id/verify   { status: "approved" | "rejected", note? }
 // ===========================================================================
 import type { Request, Response } from "express";
-import * as aiRepo from "../database/ai.repo";
-import { threads } from "../database/forum.repo";
+import * as aiRepo from "../models/ai.model";
+import { threads } from "../models/forum.model";
 import { httpError } from "../middleware/error";
 import { analyzeText } from "../modules/ai/ai.service";
 import { activeModelLabel, isAiConfigured } from "../modules/ai/llm.service";
