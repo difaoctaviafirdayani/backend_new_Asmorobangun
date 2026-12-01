@@ -4,6 +4,8 @@
 // Dipasang SEBELUM katalog topeng supaya "/orders" tidak tertukar dengan "/:id".
 // ===========================================================================
 import { Router } from "express";
+import { validate } from "../middleware/validate";
+import { orderCreateSchema, statusSchema, reviewSchema } from "../schemas/registrasi.schema";
 import { requireAuth, requireAdmin } from "../middleware/auth";
 import { asyncHandler } from "../middleware/error";
 import { makeUploader } from "../utils/upload";
@@ -16,7 +18,7 @@ const uploadProof = makeUploader("payment_proof");
 const uploadReviewImage = makeUploader("review", /^\.(jpe?g|png|webp|gif)$/i);
 
 // ----- Pembeli -----
-router.post("/:id/order", requireAuth, asyncHandler(c.create)); // buat pesanan (id = id topeng)
+router.post("/:id/order", requireAuth, validate(orderCreateSchema), asyncHandler(c.create)); // buat pesanan (id = id topeng)
 router.get("/orders/mine", requireAuth, asyncHandler(c.listMine)); // pesanan saya
 router.get("/orders/:orderId", requireAuth, asyncHandler(c.getOne)); // detail pesanan
 router.get("/orders/:orderId/qris", requireAuth, asyncHandler(c.getQris)); // QRIS
@@ -36,8 +38,8 @@ router.post("/orders/:orderId/cash", requireAuth, asyncHandler(c.payCash)); // (
 
 // ulasan (sejak pesanan diproses; pemilik boleh edit dan hapus)
 router.get("/orders/:orderId/review", requireAuth, asyncHandler(rv.get));
-router.post("/orders/:orderId/review", requireAuth, asyncHandler(rv.create));
-router.put("/orders/:orderId/review", requireAuth, asyncHandler(rv.update));
+router.post("/orders/:orderId/review", requireAuth, validate(reviewSchema), asyncHandler(rv.create));
+router.put("/orders/:orderId/review", requireAuth, validate(reviewSchema), asyncHandler(rv.update));
 router.delete("/orders/:orderId/review", requireAuth, asyncHandler(rv.remove));
 router.put(
   "/orders/:orderId/review/images",
@@ -63,7 +65,7 @@ router.patch(
   "/admin/orders/:orderId/status",
   requireAuth,
   requireAdmin,
-  asyncHandler(c.updateStatus),
+  validate(statusSchema), asyncHandler(c.updateStatus),
 );
 
 export default router;
