@@ -17,13 +17,13 @@ export async function search(req: Request, res: Response): Promise<void> {
     articles.query({ search: term, searchCols: ["title", "excerpt", "category"], limit: PER_GROUP }),
     facilities.query({ search: term, searchFields: ["name", "category", "shortDesc"], limit: PER_GROUP }),
     topeng.query({ search: term, searchFields: ["name", "character"], limit: PER_GROUP }),
-    threads.listSummary({ q: term }),
+    threads.listSummary({ q: term, limit: PER_GROUP }),
   ]);
 
   res.json({
     articles: artRes.items.map((a) => ({ id: a.id, slug: a.slug, title: a.title, type: "Artikel", image: a.image })),
     facilities: facRes.items.map((f) => ({ id: f.id, title: f.name, type: "Fasilitas", image: f.image })),
     topeng: topRes.items.map((t) => ({ id: t.id, title: t.name, type: "Topeng", image: t.image })),
-    forum: threadList.slice(0, PER_GROUP).map((t) => ({ id: t.id, title: t.title, type: "Forum" })),
+    forum: threadList.map((t) => ({ id: t.id, title: t.title, type: "Forum" })),
   });
 }

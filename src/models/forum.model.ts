@@ -42,6 +42,20 @@ function replyOut(r: Row): Row {
   return rest;
 }
 
+function threadFilter(category?: string, q?: string): { whereSql: string; params: unknown[] } {
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (category) {
+    where.push("t.category = ?");
+    params.push(category);
+  }
+  if (q) {
+    where.push("(t.title LIKE ? OR t.content LIKE ?)");
+    params.push(`%${escapeLike(q)}%`, `%${escapeLike(q)}%`);
+  }
+  return { whereSql: where.length ? `WHERE ${where.join(" AND ")}` : "", params };
+}
+
 export const threads = {
   findById: threadsBase.findById,
   patch: threadsBase.patch,
@@ -49,24 +63,20 @@ export const threads = {
   list: threadsBase.list,
 
   // Daftar ringkas untuk halaman forum (dengan jumlah balasan)
-  async listSummary({ category, q }: { category?: string; q?: string } = {}): Promise<Row[]> {
-    const where: string[] = [];
-    const params: unknown[] = [];
-    if (category) {
-      where.push("t.category = ?");
-      params.push(category);
-    }
-    if (q) {
-      where.push("(t.title LIKE ? OR t.content LIKE ?)");
-      params.push(`%${escapeLike(q)}%`, `%${escapeLike(q)}%`);
-    }
+  async listSummary({
+    category, q, sort, dir = "DESC", limit, offset = 0,
+  }: { category?: string; q?: string; sort?: string; dir?: "ASC" | "DESC"; limit?: number; offset?: number } = {}): Promise<Row[]> {
+    const { whereSql, params } = threadFilter(category, q);
+    const sortCols: Record<string, string> = { date: "t.`date`", title: "t.title", replyCount: "reply_count" };
+    const col = sortCols[sort || ""] || "t.`date`";
     const [rows] = await getPool().query(
       `SELECT t.id, t.category, t.title, t.user_name, t.\`date\`,
               (SELECT COUNT(*) FROM forum_replies r WHERE r.thread_id = t.id) AS reply_count
          FROM forum_threads t
-        ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
-        ORDER BY t.\`date\` DESC`,
-      params
+        ${whereSql}
+        ORDER BY ${col} ${dir === "ASC" ? "ASC" : "DESC"}, t.id
+        ${limit ? "LIMIT ? OFFSET ?" : ""}`,
+      limit ? [...params, limit, offset] : params,
     );
     return (rows as any[]).map((r) => ({
       id: r.id,
@@ -76,6 +86,12 @@ export const threads = {
       date: toIso(r.date),
       replyCount: Number(r.reply_count),
     }));
+  },
+
+  async countSummary({ category, q }: { category?: string; q?: string } = {}): Promise<number> {
+    const { whereSql, params } = threadFilter(category, q);
+    const [[{ total }]] = await getPool().query(`SELECT COUNT(*) AS total FROM forum_threads t ${whereSql}`, params);
+    return Number(total);
   },
 
   async categories(): Promise<string[]> {

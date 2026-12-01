@@ -5,16 +5,20 @@ import type { Request, Response } from "express";
 import { nanoid } from "nanoid";
 import { threads } from "../models/forum.model";
 import { httpError } from "../middleware/error";
+import { buildMeta, parseList, text } from "./common";
 import { notify } from "../modules/notifications/notify.service";
 import { FORUM_CATEGORIES, exactCategory } from "../config/rules";
 import type { AuthedRequest } from "../types/auth";
 
 // GET /api/forum?category=&q=
 export async function list(req: Request, res: Response): Promise<void> {
-  const category =
-    typeof req.query.category === "string" ? req.query.category : undefined;
-  const q = typeof req.query.q === "string" ? req.query.q : undefined;
-  res.json({ threads: await threads.listSummary({ category, q }) });
+  const category = text(req.query.category, 100) || undefined;
+  const { paging, q, sort, dir } = parseList(req.query, ["date", "title", "replyCount"]);
+  const [items, total] = await Promise.all([
+    threads.listSummary({ category, q, sort, dir, limit: paging?.limit, offset: paging?.offset }),
+    threads.countSummary({ category, q }),
+  ]);
+  res.json({ threads: items, meta: buildMeta(paging, total) });
 }
 
 // GET /api/forum/categories

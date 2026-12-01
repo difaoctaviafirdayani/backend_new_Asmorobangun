@@ -131,3 +131,14 @@ export function readCancelInput(
     throw httpError(400, `Nomor rekening maksimal ${REFUND_ACCOUNT_MAX} karakter.`);
   return { reason, refundAccount: account };
 }
+
+// ?page=&limit=&q=&sort=&order=asc|desc  (sort hanya dari daftar yang diizinkan)
+export function parseList(query: Record<string, unknown>, sortable: string[]) {
+  const sort = text(query.sort, 30);
+  return {
+    paging: parsePaging(query),
+    q: text(query.q, 100),
+    sort: sortable.includes(sort) ? sort : undefined,
+    dir: (text(query.order, 4).toLowerCase() === "asc" ? "ASC" : "DESC") as "ASC" | "DESC",
+  };
+}

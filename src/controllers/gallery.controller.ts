@@ -2,7 +2,7 @@
 import type { Request, Response } from "express";
 import { gallery } from "../models/content.model";
 import { httpError } from "../middleware/error";
-import { imageValue, newId, parsePaging, requiredText, text } from "./common";
+import { buildMeta, imageValue, newId, parsePaging, requiredText, text } from "./common";
 
 export async function list(req: Request, res: Response): Promise<void> {
   const paging = parsePaging(req.query);
@@ -13,6 +13,7 @@ export async function list(req: Request, res: Response): Promise<void> {
   const { items, total } = await gallery.listPage(paging.limit, paging.offset);
   res.json({
     items,
+    meta: buildMeta(paging, total),
     page: paging.page,
     limit: paging.limit,
     total,

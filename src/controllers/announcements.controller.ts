@@ -1,3 +1,4 @@
+import { buildMeta, parseList, text } from "./common";
 import type { Request, Response } from "express";
 import { nanoid } from "nanoid";
 import { announcements } from "../models/content.model";
@@ -5,8 +6,18 @@ import { httpError } from "../middleware/error";
 import { notifyAllMembers } from "../modules/notifications/notify.service";
 import { ANNOUNCEMENT_CATEGORIES, exactCategory } from "../config/rules";
 
-export async function list(_req: Request, res: Response): Promise<void> {
-  res.json({ announcements: await announcements.list() });
+export async function list(req: Request, res: Response): Promise<void> {
+  const { paging, q, sort, dir } = parseList(req.query, ["date", "title", "type"]);
+  const { items, total } = await announcements.query({
+    search: q,
+    searchCols: ["title", "body"],
+    filters: { type: text(req.query.type, 100) },
+    sort,
+    dir,
+    limit: paging?.limit,
+    offset: paging?.offset,
+  });
+  res.json({ announcements: items, meta: buildMeta(paging, total) });
 }
 
 export async function getOne(req: Request, res: Response): Promise<void> {
