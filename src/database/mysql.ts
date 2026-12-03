@@ -5,7 +5,7 @@
 // ===========================================================================
 import mysql from "mysql2/promise";
 import type { Pool } from "mysql2/promise";
-import { DB, IS_DEV_ENV } from "../config/appConfig";
+import { DB, IS_DEV_ENV, configSummary } from "../config/appConfig";
 import { readDB } from "./db";
 
 // Bentuk koneksi yang dipakai repository. Hasil query dibuat longgar (any)
@@ -51,6 +51,9 @@ export async function initMysql(): Promise<void> {
   // Di hosting (Vercel serverless) tiap instance punya pool sendiri, jadi dibuat kecil
   // supaya jumlah koneksi ke TiDB tidak membengkak.
   const poolSize = IS_DEV_ENV ? 10 : 3;
+
+  // Tampilkan konfigurasi yang benar-benar terbaca (tanpa password)
+  configSummary().forEach((line) => console.log(line));
 
   pool = mysql.createPool({
     host: DB.HOST,
@@ -102,16 +105,16 @@ export async function initMysql(): Promise<void> {
   `);
 
   await migrateUsersFromJson();
-  await require("./content.repo").init();
-  await require("./layanan.repo").init();
-  await require("./registrasi.repo").init();
-  await require("./forum.repo").init();
-  await require("./media.repo").init();
-  await require("./errorlog.repo").init();
-  await require("./ai.repo").init(); // hasil AI + status verifikasi admin
+  await require("../models/content.model").init();
+  await require("../models/layanan.model").init();
+  await require("../models/registrasi.model").init();
+  await require("../models/forum.model").init();
+  await require("../models/media.model").init();
+  await require("../models/errorlog.model").init();
+  await require("../models/ai.model").init(); // hasil AI + status verifikasi admin
   await require("../models/knowledge.model").init(); // dokumen pengetahuan untuk chatbot
-  await require("./push.repo").init(); // token perangkat untuk push notification
-  await require("./notifications.repo").init();
+  await require("../models/push.model").init(); // token perangkat untuk push notification
+  await require("../models/notifications.model").init();
   await require("./migrations").runDataMigrations();
   console.log(`Database terhubung [${IS_DEV_ENV ? "development" : "hosting"}]: ${DB.USER}@${DB.HOST}:${DB.PORT}/${DB.NAME}`);
 }

@@ -1,6 +1,6 @@
 import { getPool } from "./mysql";
 import { TABLE_OPTS } from "./table";
-import { facilities } from "./layanan.repo";
+import { facilities } from "../models/layanan.model";
 import { SERVICE_PRESETS } from "../config/rules";
 
 interface Migration {

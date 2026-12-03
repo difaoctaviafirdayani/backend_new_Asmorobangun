@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import QRCode from "qrcode";
 import { nanoid } from "nanoid";
-import { topeng } from "../database/layanan.repo";
-import { orders, paymentSettings } from "../database/registrasi.repo";
+import { topeng } from "../models/layanan.model";
+import { orders, paymentSettings } from "../models/registrasi.model";
 import { httpError } from "../middleware/error";
 import { uploadedUrl } from "../utils/upload";
 import { notify, topengStatusText } from "../modules/notifications/notify.service";
@@ -10,7 +10,8 @@ import { sweepPayments } from "../modules/notifications/sweeper";
 import { TOPENG_STATUS, canCancelTopeng, needsRefund } from "../config/rules";
 import type { AuthedRequest } from "../types/auth";
 import { attachOrderReviews, orderActions } from "./reviews.controller";
-import { readCancelInput } from "./common";
+import { buildMeta, parseList, readCancelInput, text } from "./common";
+import { listOrders } from "../models/registrasi.model";
 
 // Pesanan topeng hanya dibayar lewat QRIS atau transfer (butuh bukti bayar).
 const VALID_PAYMENT_METHODS = ["qris", "transfer"];
@@ -133,9 +134,15 @@ export async function create(req: Request, res: Response): Promise<void> {
 export async function listMine(req: Request, res: Response): Promise<void> {
   const { user } = req as AuthedRequest;
   await sweepPayments();
-  res.json({
-    orders: await attachOrderReviews(await orders.listByUser(user.id)),
-  });
+  const { paging, q, sort, dir } = parseList(req.query, ["createdAt", "status", "total"]);
+  const filter = {
+    q, sort, dir,
+    status: text(req.query.status, 40),
+    limit: paging?.limit,
+    offset: paging?.offset,
+  };
+  const { items, total } = await listOrders({ ...filter, userId: user.id });
+  res.json({ orders: await attachOrderReviews(items), meta: buildMeta(paging, total) });
 }
 
 // GET /api/topeng/orders/:orderId
@@ -210,7 +217,7 @@ export async function cancel(req: Request, res: Response): Promise<void> {
   const order = await findOrder(req);
   if (order.status === "dibatalkan")
     throw httpError(400, "Pesanan ini sudah dibatalkan.");
-  if (!canCancelTopeng(order))
+  if (!canCancelTopeng(order as { status: string }))
     throw httpError(
       400,
       "Pesanan sudah diproses sehingga tidak bisa dibatalkan. Hubungi admin sanggar bila ada kendala.",
@@ -245,9 +252,17 @@ export async function cancel(req: Request, res: Response): Promise<void> {
 }
 
 // GET /api/topeng/admin/orders   (admin)
-export async function listAll(_req: Request, res: Response): Promise<void> {
+export async function listAll(req: Request, res: Response): Promise<void> {
   await sweepPayments();
-  res.json({ orders: await orders.list() });
+  const { paging, q, sort, dir } = parseList(req.query, ["createdAt", "status", "total"]);
+  const filter = {
+    q, sort, dir,
+    status: text(req.query.status, 40),
+    limit: paging?.limit,
+    offset: paging?.offset,
+  };
+  const { items, total } = await listOrders(filter);
+  res.json({ orders: items, meta: buildMeta(paging, total) });
 }
 
 // PATCH /api/topeng/admin/orders/:orderId/status   (admin)

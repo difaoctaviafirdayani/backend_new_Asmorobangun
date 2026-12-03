@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import QRCode from "qrcode";
 import { nanoid } from "nanoid";
-import { facilities } from "../database/layanan.repo";
-import { bookings, paymentSettings } from "../database/registrasi.repo";
+import { facilities } from "../models/layanan.model";
+import { bookings, paymentSettings } from "../models/registrasi.model";
 import { httpError } from "../middleware/error";
 import { uploadedUrl } from "../utils/upload";
 import { bookingStatusText, notify } from "../modules/notifications/notify.service";
@@ -18,8 +18,9 @@ import {
 } from "../config/rules";
 import type { AuthedRequest } from "../types/auth";
 import { attachBookingReviews } from "./reviews.controller";
-import { readCancelInput } from "./common";
-import { phonesByIds } from "../database/users.repo";
+import { buildMeta, parseList, readCancelInput, text } from "./common";
+import { listBookings } from "../models/registrasi.model";
+import { phonesByIds } from "../models/users.model";
 
 const VALID_PAYMENT_METHODS = ["qris", "transfer", "cash"];
 const VALID_STATUS: readonly string[] = BOOKING_STATUS;
@@ -127,8 +128,15 @@ export async function create(req: Request, res: Response): Promise<void> {
 export async function listMine(req: Request, res: Response): Promise<void> {
   const { user } = req as AuthedRequest;
   await sweepPayments();
-  const list = await bookings.list({ where: "user_id = ?", params: [user.id] });
-  res.json({ bookings: await attachBookingReviews(list) });
+  const { paging, q, sort, dir } = parseList(req.query, ["createdAt", "status", "amount"]);
+  const filter = {
+    q, sort, dir,
+    status: text(req.query.status, 40),
+    limit: paging?.limit,
+    offset: paging?.offset,
+  };
+  const { items, total } = await listBookings({ ...filter, userId: user.id });
+  res.json({ bookings: await attachBookingReviews(items), meta: buildMeta(paging, total) });
 }
 
 // GET /api/bookings/:id/qris
@@ -236,7 +244,7 @@ export async function cancel(req: Request, res: Response): Promise<void> {
   const booking = await findOwnedBooking(req);
   if (booking.status === "dibatalkan")
     throw httpError(400, "Pendaftaran ini sudah dibatalkan.");
-  if (!canCancelBooking(booking)) {
+  if (!canCancelBooking(booking as { status: string; date?: unknown })) {
     const left = daysUntil(booking.date);
     throw httpError(
       400,
@@ -272,11 +280,21 @@ export async function cancel(req: Request, res: Response): Promise<void> {
   });
 }
 
-export async function listAll(_req: Request, res: Response): Promise<void> {
+export async function listAll(req: Request, res: Response): Promise<void> {
   await sweepPayments();
-  const list = await bookings.list();
-  const phones = await phonesByIds(list.map((b) => b.userId));
-  res.json({ bookings: list.map((b) => ({ ...b, userPhone: phones.get(b.userId) || "" })) });
+  const { paging, q, sort, dir } = parseList(req.query, ["createdAt", "status", "amount"]);
+  const filter = {
+    q, sort, dir,
+    status: text(req.query.status, 40),
+    limit: paging?.limit,
+    offset: paging?.offset,
+  };
+  const { items, total } = await listBookings(filter);
+  const phones = await phonesByIds(items.map((b) => b.userId));
+  res.json({
+    bookings: items.map((b) => ({ ...b, userPhone: phones.get(b.userId) || "" })),
+    meta: buildMeta(paging, total),
+  });
 }
 
 export async function updateStatus(req: Request, res: Response): Promise<void> {

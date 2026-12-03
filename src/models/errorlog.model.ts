@@ -3,8 +3,8 @@
 // Dibaca admin lewat lonceng notifikasi di navbar.
 // source: "backend" (dicatat otomatis oleh server) | "admin" | "user"
 // ===========================================================================
-import { getPool } from "./mysql";
-import { TABLE_OPTS, toIso } from "./table";
+import { getPool } from "../database/mysql";
+import { TABLE_OPTS, toIso } from "../database/table";
 
 export const SOURCES: string[] = ["backend", "admin", "user"];
 const KEEP = 200; // simpan 200 catatan terakhir saja

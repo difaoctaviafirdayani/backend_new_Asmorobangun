@@ -15,6 +15,9 @@ const ENV_FILE =
 const envPath = path.resolve(process.cwd(), ENV_FILE);
 if (fs.existsSync(envPath)) dotenv.config({ path: envPath });
 
+// Bersihkan nilai .env dari spasi, tanda kutip, dan karakter \r (sering muncul di Windows).
+const clean = (v: string | undefined): string => (v ?? "").replace(/\r/g, "").trim().replace(/^["']+|["']+$/g, "").trim();
+
 const DEFAULT_SECRET = "asmorobangun-dev-secret-change-me";
 
 export const NODE_ENV: string = process.env.NODE_ENV || "development";
@@ -50,12 +53,12 @@ export const JWT_EXPIRES_IN = "7d";
 
 // Koneksi MySQL
 export const DB = {
-  HOST: process.env.DB_HOST || "localhost",
-  PORT: Number(process.env.DB_PORT) || 3306,
-  USER: process.env.DB_USER || "root",
-  PASSWORD: process.env.DB_PASSWORD || "",
-  NAME: process.env.DB_NAME || "asmorobangun",
-  SSL: process.env.DB_SSL === "true", // true kalau penyedia database mewajibkan SSL
+  HOST: clean(process.env.DB_HOST) || "localhost",
+  PORT: Number(clean(process.env.DB_PORT)) || 3306,
+  USER: clean(process.env.DB_USER) || "root",
+  PASSWORD: clean(process.env.DB_PASSWORD),
+  NAME: clean(process.env.DB_NAME) || "asmorobangun",
+  SSL: clean(process.env.DB_SSL).toLowerCase() === "true", // true kalau penyedia database mewajibkan SSL
 };
 
 // Kosong = semua origin boleh (cocok untuk development).
@@ -76,9 +79,6 @@ export const ABSOLUTE_URLS: boolean = process.env.ABSOLUTE_URLS === "true";
 // Kalau AI_PROVIDER kosong, dipilih otomatis dari API key yang terisi (Groq dulu, lalu Gemini).
 // ---------------------------------------------------------------------------
 export type AiProvider = "gemini" | "groq";
-
-// Bersihkan nilai .env dari spasi, tanda kutip, dan karakter \r (sering muncul di Windows).
-const clean = (v: string | undefined): string => (v ?? "").replace(/\r/g, "").trim().replace(/^["']+|["']+$/g, "").trim();
 
 export const GEMINI_API_KEY: string = clean(process.env.GEMINI_API_KEY);
 export const GEMINI_MODEL: string = clean(process.env.GEMINI_MODEL) || "gemini-3.5-flash-lite";

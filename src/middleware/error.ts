@@ -42,7 +42,7 @@ export function errorHandler(err: any, req: Request, res: Response, _next: NextF
     // Catat ke tabel error_logs supaya muncul di lonceng notifikasi admin.
     // Kalau pencatatan gagal (mis. database mati), abaikan saja agar tidak berantai.
     try {
-      require("../database/errorlog.repo")
+      require("../models/errorlog.model")
         .add({
           source: "backend",
           message: err.message || "Terjadi kesalahan pada server.",

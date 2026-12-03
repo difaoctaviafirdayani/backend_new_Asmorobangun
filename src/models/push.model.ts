@@ -4,8 +4,8 @@
 // supaya bisa dijadikan primary key yang pendek.
 // =============================================================================
 import { createHash } from "crypto";
-import { getPool } from "./mysql";
-import { TABLE_OPTS } from "./table";
+import { getPool } from "../database/mysql";
+import { TABLE_OPTS } from "../database/table";
 
 const hash = (token: string): string => createHash("sha256").update(token).digest("hex");
 

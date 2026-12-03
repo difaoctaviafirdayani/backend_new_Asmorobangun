@@ -1,9 +1,11 @@
 import type { Request, Response } from "express";
-import { facilities, reviews } from "../database/layanan.repo";
+import { facilities, reviews } from "../models/layanan.model";
 import { httpError } from "../middleware/error";
 import { omit } from "../utils/helpers";
 import { parseDays } from "../config/rules";
 import type { AuthedRequest } from "../types/auth";
+import { nanoid } from "nanoid";
+import { slugify } from "./common";
 
 type Summary = Record<string, { count: number; avg: number | null }>;
 
@@ -82,4 +84,34 @@ export async function removeReview(req: Request, res: Response): Promise<void> {
     throw httpError(404, "Ulasan tidak ditemukan.");
   await reviews.remove(reviewId);
   res.json({ message: "Ulasan dihapus." });
+}
+
+// POST /api/facilities  (admin)
+export async function create(req: Request, res: Response): Promise<void> {
+  const b = omit(req.body, ["id", "reviewCount", "avgRating"]);
+  const name = String(b.name).trim();
+  const price = Number(b.price);
+  let id = slugify(name).slice(0, 50);
+  if (await facilities.findById(id)) id = id + "-" + nanoid(4).toLowerCase();
+
+  const item: Record<string, any> = {
+    id,
+    name,
+    category: b.category || "Umum",
+    shortDesc: b.shortDesc || "",
+    longDesc: b.longDesc || "",
+    image: b.image || null,
+    priceInfo: b.priceInfo || "Rp " + price.toLocaleString("id-ID"),
+    bookingType: b.bookingType || "reguler",
+    requiresLogin: b.requiresLogin === undefined ? true : !!b.requiresLogin,
+    price,
+  };
+  if (b.availableDays !== undefined && b.availableDays !== null) {
+    const raw = b.availableDays;
+    if (!Array.isArray(raw) || raw.some((d: unknown) => !Number.isInteger(Number(d)) || Number(d) < 1 || Number(d) > 7))
+      throw httpError(400, "Hari buka harus berupa angka 1 (Senin) sampai 7 (Minggu).");
+    item.availableDays = parseDays(raw);
+  }
+  await facilities.insert(item);
+  res.status(201).json({ facility: await facilities.findById(id), message: "Layanan ditambahkan." });
 }

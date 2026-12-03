@@ -6,8 +6,8 @@
 // Chatbot tidak boleh menjawab dari pengetahuannya sendiri, hanya dari konteks ini.
 // =============================================================================
 import * as knowledgeModel from "../../models/knowledge.model";
-import { articles } from "../../database/content.repo";
-import { facilities, topeng } from "../../database/layanan.repo";
+import { articles } from "../../models/content.model";
+import { facilities, topeng } from "../../models/layanan.model";
 
 export interface Passage {
   source: string; // judul dokumen asal

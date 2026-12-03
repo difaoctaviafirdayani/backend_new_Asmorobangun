@@ -5,7 +5,7 @@
 // ===========================================================================
 import fs from "fs";
 import path from "path";
-import { getPool } from "./mysql";
+import { getPool } from "../database/mysql";
 
 const UPLOADS_ROOT = path.join(__dirname, "..", "..", "uploads");
 // Folder yang disimpan di MySQL.

@@ -56,7 +56,8 @@ export interface QueryOpts {
 export interface Repo {
   spec: RepoSpec;
   rowToObj(row: Row | null | undefined): Row | null;
-  list(opts?: { where?: string; params?: unknown[]; orderBy?: string }): Promise<Row[]>;
+  list(opts?: { where?: string; params?: unknown[]; orderBy?: string; limit?: number; offset?: number }): Promise<Row[]>;
+  countWhere(where?: string, params?: unknown[]): Promise<number>;
   query(opts?: QueryOpts): Promise<{ items: Row[]; total: number }>;
   findById(id: string): Promise<Row | null>;
   insert(obj: Row, conn?: { query: (sql: string, params?: unknown[]) => Promise<[any, any]> }): Promise<void>;
@@ -115,10 +116,18 @@ export function makeRepo(spec: RepoSpec): Repo {
     spec,
     rowToObj,
 
-    async list({ where = "", params = [], orderBy = order } = {}) {
-      const sql = `SELECT ${selectList} FROM ${q(table)} ${where ? `WHERE ${where}` : ""} ${orderBy ? `ORDER BY ${orderBy}` : ""}`;
-      const [rows] = await getPool().query(sql, params);
+    async list({ where = "", params = [], orderBy = order, limit, offset = 0 } = {}) {
+      const sql = `SELECT ${selectList} FROM ${q(table)} ${where ? `WHERE ${where}` : ""} ${orderBy ? `ORDER BY ${orderBy}` : ""} ${limit ? "LIMIT ? OFFSET ?" : ""}`;
+      const [rows] = await getPool().query(sql, limit ? [...params, limit, offset] : params);
       return (rows as Row[]).map((r) => rowToObj(r) as Row);
+    },
+
+    async countWhere(where = "", params = []) {
+      const [[{ total }]] = await getPool().query(
+        `SELECT COUNT(*) AS total FROM ${q(table)} ${where ? `WHERE ${where}` : ""}`,
+        params,
+      );
+      return Number(total);
     },
 
     // Cari + urutkan + paginasi LANGSUNG di SQL (bukan ambil semua lalu filter di memori)

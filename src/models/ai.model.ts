@@ -2,8 +2,8 @@
 // REPOSITORY HASIL AI — tabel ai_results (kategori "hasil AI" di kisi-kisi).
 // Setiap keluaran AI disimpan sebagai JSON + status verifikasi admin.
 // =============================================================================
-import { getPool } from "./mysql";
-import { TABLE_OPTS } from "./table";
+import { getPool } from "../database/mysql";
+import { TABLE_OPTS } from "../database/table";
 
 export const AI_STATUSES = ["pending", "approved", "rejected", "blocked"] as const;
 export type AiStatus = (typeof AI_STATUSES)[number];

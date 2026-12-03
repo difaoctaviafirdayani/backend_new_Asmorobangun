@@ -5,7 +5,7 @@
 // Butuh:  npm install firebase-admin
 // =============================================================================
 import { FIREBASE_SERVICE_ACCOUNT } from "../../config/appConfig";
-import * as pushRepo from "../../database/push.repo";
+import * as pushRepo from "../../models/push.model";
 
 export interface PushMessage {
   title: string;

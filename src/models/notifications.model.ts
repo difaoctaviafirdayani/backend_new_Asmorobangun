@@ -1,6 +1,6 @@
 import { nanoid } from "nanoid";
-import { getPool } from "./mysql";
-import { TABLE_OPTS, toIso } from "./table";
+import { getPool } from "../database/mysql";
+import { TABLE_OPTS, toIso } from "../database/table";
 
 export type NotificationType = "announcement" | "article" | "order" | "payment_reminder" | "forum_reply";
 

@@ -1,7 +1,7 @@
 // REPOSITORY LAYANAN — fasilitas, ulasan, katalog topeng (MySQL).
-import { getPool } from "./mysql";
-import { addColumnIfMissing, makeRepo, TABLE_OPTS } from "./table";
-import { readDB } from "./db";
+import { getPool } from "../database/mysql";
+import { addColumnIfMissing, makeRepo, TABLE_OPTS } from "../database/table";
+import { readDB } from "../database/db";
 
 export const facilities = makeRepo({
   table: "facilities",

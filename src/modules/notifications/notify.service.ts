@@ -1,5 +1,5 @@
-import * as inbox from "../../database/notifications.repo";
-import type { NewNotification } from "../../database/notifications.repo";
+import * as inbox from "../../models/notifications.model";
+import type { NewNotification } from "../../models/notifications.model";
 import { notifyUser } from "./push.service";
 
 export async function notify(userId: string | null | undefined, n: NewNotification): Promise<void> {

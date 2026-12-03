@@ -5,7 +5,7 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "../config/appConfig";
-import { findById, isTokenRevoked } from "../database/users.repo";
+import { findById, isTokenRevoked } from "../models/users.model";
 import type { AuthUser } from "../types/auth";
 
 interface Resolved {

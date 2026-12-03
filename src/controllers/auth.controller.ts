@@ -3,8 +3,8 @@ import jwt from "jsonwebtoken";
 import { nanoid } from "nanoid";
 import type { Request, RequestHandler, Response } from "express";
 
-import * as repo from "../database/users.repo";
-import type { User } from "../database/users.repo";
+import * as repo from "../models/users.model";
+import type { User } from "../models/users.model";
 import { JWT_SECRET, JWT_EXPIRES_IN } from "../config/appConfig";
 import { httpError } from "../middleware/error";
 import { createLimiter, tooManyMessage } from "../middleware/rateLimit";

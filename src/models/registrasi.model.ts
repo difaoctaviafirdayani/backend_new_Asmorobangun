@@ -1,6 +1,6 @@
-import { getPool } from "./mysql";
-import { addColumnIfMissing, makeRepo, TABLE_OPTS, toIso, toDate } from "./table";
-import { readDB } from "./db";
+import { getPool } from "../database/mysql";
+import { addColumnIfMissing, makeRepo, TABLE_OPTS, toIso, toDate } from "../database/table";
+import { readDB } from "../database/db";
 
 type Row = Record<string, any>;
 
@@ -95,6 +95,7 @@ async function withChat(orderList: Row[]): Promise<Row[]> {
 
 export const orders = {
   patch: ordersBase.patch,
+  countWhere: ordersBase.countWhere,
 
   async findById(id: string): Promise<Row | null> {
     const o = await ordersBase.findById(id);
@@ -296,4 +297,52 @@ async function insertPaymentSettings(s: Row): Promise<void> {
      VALUES (1, ?, ?, ?, ?, ?, ?)`,
     [s.bankName || "", s.accountNumber || "", s.accountName || "", s.qrisMerchantName || "", s.qrisImage || "", s.whatsapp || ""]
   );
+}
+// Opsi daftar untuk booking & pesanan. Kolom sorting hanya dari daftar di bawah.
+export interface ListFilter {
+  userId?: string;
+  status?: string;
+  q?: string;
+  sort?: string;
+  dir?: "ASC" | "DESC";
+  limit?: number;
+  offset?: number;
+}
+
+function buildList(f: ListFilter, searchCols: string[], sortCols: Record<string, string>) {
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (f.userId) {
+    where.push("user_id = ?");
+    params.push(f.userId);
+  }
+  if (f.status) {
+    where.push("status = ?");
+    params.push(f.status);
+  }
+  if (f.q) {
+    const like = `%${f.q.replace(/[\\%_]/g, "\\$&")}%`;
+    where.push("(" + searchCols.map((c) => `${c} LIKE ?`).join(" OR ") + ")");
+    searchCols.forEach(() => params.push(like));
+  }
+  const col = sortCols[f.sort || ""] || "created_at";
+  return {
+    where: where.join(" AND "),
+    params,
+    orderBy: `${col} ${f.dir === "ASC" ? "ASC" : "DESC"}, id`,
+    limit: f.limit,
+    offset: f.offset,
+  };
+}
+
+export async function listBookings(f: ListFilter) {
+  const o = buildList(f, ["user_name", "facility_name"], { createdAt: "created_at", status: "status", amount: "amount" });
+  const [items, total] = await Promise.all([bookings.list(o), bookings.countWhere(o.where, o.params)]);
+  return { items, total };
+}
+
+export async function listOrders(f: ListFilter) {
+  const o = buildList(f, ["user_name", "topeng_name"], { createdAt: "created_at", status: "status", total: "total" });
+  const [items, total] = await Promise.all([orders.list(o), orders.countWhere(o.where, o.params)]);
+  return { items, total };
 }

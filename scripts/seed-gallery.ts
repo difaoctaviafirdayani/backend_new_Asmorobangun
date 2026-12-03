@@ -5,8 +5,8 @@ import fs from "fs";
 import path from "path";
 import { assertDevOnly } from "../src/config/appConfig";
 import { initMysql, getPool } from "../src/database/mysql";
-import * as media from "../src/database/media.repo";
-import { gallery } from "../src/database/content.repo";
+import * as media from "../src/models/media.model";
+import { gallery } from "../src/models/content.model";
 
 assertDevOnly("seed galeri 500 foto");
 
