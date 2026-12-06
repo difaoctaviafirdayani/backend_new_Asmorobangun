@@ -3,7 +3,8 @@ import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/auth";
 import { asyncHandler } from "../middleware/error";
 import * as c from "../controllers/stats.controller";
-import mysql from "mysql2/promise";
+import { getPool } from "../database/mysql";
+import { facilities } from "../models/layanan.model";
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -11,42 +12,37 @@ router.use(requireAuth, requireAdmin);
 router.get("/stats", asyncHandler(c.summary));
 router.get("/stats/monthly", asyncHandler(c.monthly));
 
-// Helper Tanggal & Waktu (WIB + Rentang Bulan)
-const WIB = "CONVERT_TZ(%COL%, '+00:00', '+07:00')";
-
+// Helper rentang bulan
 function monthRange(year: number, month: number) {
-  const start = `${year}-${String(month).padStart(2, "0")}-01 00:00:00`;
+  const pad = (n: number) => String(n).padStart(2, "0");
   const nextYear = month === 12 ? year + 1 : year;
   const nextMonth = month === 12 ? 1 : month + 1;
-  const end = `${nextYear}-${String(nextMonth).padStart(2, "0")}-01 00:00:00`;
-  const days = new Date(year, month, 0).getDate();
-  return { start, end, days };
+  return {
+    start: `${year}-${pad(month)}-01 00:00:00`,
+    end: `${nextYear}-${pad(nextMonth)}-01 00:00:00`,
+    days: new Date(year, month, 0).getDate(),
+  };
 }
 
+// Status booking yang dihitung sebagai pendapatan
 const PAID = ["menunggu_kedatangan", "selesai"];
 
-async function dailyRevenue(year: number, month: number): Promise<any> {
+// Pendapatan per layanan per hari. Waktu di DB = UTC, digeser +7 jam (WIB).
+// Memakai koneksi bersama getPool() (sudah SSL), bukan koneksi baru.
+async function dailyRevenue(year: number, month: number): Promise<Map<string, number[]>> {
   const { start, end, days } = monthRange(year, month);
-  const t = WIB.replace("%COL%", "created_at");
-  
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || "localhost",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "asmorobangun"
-  });
+  const t = "DATE_ADD(created_at, INTERVAL 7 HOUR)";
 
-  const [rows]: any = await connection.execute(
+  const [rows] = await getPool().query(
     `SELECT facility_id, DAY(${t}) AS d, SUM(amount) AS total
        FROM bookings
       WHERE status IN (?, ?) AND ${t} >= ? AND ${t} < ?
       GROUP BY facility_id, DAY(${t})`,
-    [PAID[0], PAID[1], start, end]
+    [PAID[0], PAID[1], start, end],
   );
-  await connection.end();
 
   const out = new Map<string, number[]>();
-  for (const r of (rows as any[])) {
+  for (const r of rows as any[]) {
     const k = String(r.facility_id);
     const arr = out.get(k) || new Array(days).fill(0);
     const idx = Number(r.d) - 1;
@@ -56,6 +52,7 @@ async function dailyRevenue(year: number, month: number): Promise<any> {
   return out;
 }
 
+// GET /api/admin/stats/pendapatan?month=2026-12
 router.get(
   "/stats/pendapatan",
   asyncHandler(async (req, res) => {
@@ -72,8 +69,8 @@ router.get(
     const pad = (n: number) => String(n).padStart(2, "0");
     const { days } = monthRange(year, month);
 
-    const facilityList: any[] = [];
-    const [cur, prev] = await Promise.all([
+    const [facilityList, cur, prev] = await Promise.all([
+      facilities.list(),
       dailyRevenue(year, month),
       dailyRevenue(prevYear, prevMonth),
     ]);
@@ -87,14 +84,14 @@ router.get(
         const daily = cur.get(String(f.id)) || new Array(days).fill(0);
         return {
           key: `fac:${f.id}`,
-          label: f.name || f.title,
+          label: f.name,
           daily,
           total: sum(daily),
           prevTotal: sum(prev.get(String(f.id))),
         };
       }),
     });
-  })
+  }),
 );
 
 export default router;
