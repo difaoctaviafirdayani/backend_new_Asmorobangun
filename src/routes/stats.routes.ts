@@ -27,11 +27,14 @@ function monthRange(year: number, month: number) {
 // Status booking yang dihitung sebagai pendapatan
 const PAID = ["menunggu_kedatangan", "selesai"];
 
+const TOPENG_TABLE = "topeng_orders";
+// Status pesanan topeng yang dihitung sebagai pendapatan
+const TOPENG_PAID = ["diproses", "dikirim", "selesai"];
+
 // Pendapatan per layanan per hari. Waktu di DB = UTC, digeser +7 jam (WIB).
-// Memakai koneksi bersama getPool() (sudah SSL), bukan koneksi baru.
 async function dailyRevenue(year: number, month: number): Promise<Map<string, number[]>> {
   const { start, end, days } = monthRange(year, month);
-  const t = "DATE_ADD(created_at, INTERVAL 7 HOUR)";
+  const t = "DATE_ADD(created_at, INTERVAL 7 HOUR)"; 
 
   const [rows] = await getPool().query(
     `SELECT facility_id, DAY(${t}) AS d, SUM(amount) AS total
@@ -52,6 +55,27 @@ async function dailyRevenue(year: number, month: number): Promise<Map<string, nu
   return out;
 }
 
+// Pendapatan topeng per hari (WIB)
+async function topengDailyRevenue(year: number, month: number): Promise<number[]> {
+  const { start, end, days } = monthRange(year, month);
+  const t = "DATE_ADD(created_at, INTERVAL 7 HOUR)";
+
+  const [rows] = await getPool().query(
+    `SELECT DAY(${t}) AS d, SUM(total) AS total
+       FROM ${TOPENG_TABLE}
+      WHERE status IN (?, ?, ?) AND ${t} >= ? AND ${t} < ?
+      GROUP BY DAY(${t})`,
+    [TOPENG_PAID[0], TOPENG_PAID[1], TOPENG_PAID[2], start, end],
+  );
+
+  const arr: number[] = new Array(days).fill(0);
+  for (const r of rows as any[]) {
+    const idx = Number(r.d) - 1;
+    if (idx >= 0 && idx < days) arr[idx] += Number(r.total) || 0;
+  }
+  return arr;
+}
+
 // GET /api/admin/stats/pendapatan?month=2026-12
 router.get(
   "/stats/pendapatan",
@@ -69,10 +93,12 @@ router.get(
     const pad = (n: number) => String(n).padStart(2, "0");
     const { days } = monthRange(year, month);
 
-    const [facilityList, cur, prev] = await Promise.all([
+    const [facilityList, cur, prev, topengCur, topengPrev] = await Promise.all([
       facilities.list(),
       dailyRevenue(year, month),
       dailyRevenue(prevYear, prevMonth),
+      topengDailyRevenue(year, month),
+      topengDailyRevenue(prevYear, prevMonth),
     ]);
     const sum = (a?: number[]) => (a ? a.reduce((x, y) => x + y, 0) : 0);
 
@@ -80,16 +106,26 @@ router.get(
       month: `${year}-${pad(month)}`,
       days,
       dates: Array.from({ length: days }, (_, i) => `${year}-${pad(month)}-${pad(i + 1)}`),
-      categories: facilityList.map((f: any) => {
-        const daily = cur.get(String(f.id)) || new Array(days).fill(0);
-        return {
-          key: `fac:${f.id}`,
-          label: f.name,
-          daily,
-          total: sum(daily),
-          prevTotal: sum(prev.get(String(f.id))),
-        };
-      }),
+      categories: [
+        ...facilityList.map((f: any) => {
+          const daily = cur.get(String(f.id)) || new Array(days).fill(0);
+          return {
+            key: `fac:${f.id}`,
+            label: f.name,
+            daily,
+            total: sum(daily),
+            prevTotal: sum(prev.get(String(f.id))),
+          };
+        }),
+        {
+          key: "topeng",
+          label: "Pesanan Topeng",
+          group: "topeng",
+          daily: topengCur,
+          total: sum(topengCur),
+          prevTotal: sum(topengPrev),
+        },
+      ],
     });
   }),
 );
